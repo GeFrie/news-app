@@ -21,6 +21,7 @@
   height: 100vh;
   overflow: hidden;
   background-color: #000; // Verhindert helles Aufblitzen beim ersten Laden
+  cursor: none;
 }
 
 .slide-layer {
@@ -31,6 +32,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  container-type: size;
 }
 
 /* Einblend-Animation (Enter) - 1 Sekunde */

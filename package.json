@@ -4,7 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build pc": "ng build --configuration=production",
+    "build raspi":"ng build --configuration=raspi",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

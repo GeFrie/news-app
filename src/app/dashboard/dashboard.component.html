@@ -14,8 +14,8 @@
                         [routerLinkActiveOptions]="{exact: true}">Vorschau</li>
                 </ul>
 
+                @if(currentRoute === 'preview'){
                 <div style="height: 102px; padding: 12px 16px;">
-                    @if(currentRoute === 'preview'){
                     <div style="display: flex; align-items: center; gap: 6px;">
                         <span>Anzeigedauer</span>
 
@@ -29,20 +29,20 @@
                             [nzTooltipColor]="'gray'" nzTooltipPlacement="right"
                             style="cursor: help; font-size: 14px; flex-shrink: 0; margin-top: -16px;" />
                     </div>
-                    }
                 </div>
+                }
 
                 @if(currentRoute === 'editor') {
-                <div>
+                <div [ngStyle]="{marginTop: pageHeight < 900 ? '35px' : '75px'}">
                     <nz-space nzDirection="vertical">
-                        <nz-space nzDirection="horizontal">
+                        <!-- <nz-space nzDirection="horizontal">
                             <div style="margin-bottom: 12px; margin-left: 22px;">
                                 <span> Anzeige: </span>
                                 <span style="font-size: medium; font-weight: 500; color: #1890ff;">
                                     News #{{ itemService.selectedItem?.id }}
                                 </span>
                             </div>
-                        </nz-space>
+                        </nz-space> -->
                         <nz-space nzDirection="horizontal">
                             <button *nzSpaceItem class="editor-btn" nz-button nzType="default"
                                 (click)="showModal('text')">
@@ -202,7 +202,9 @@
                 </div>
                 }
 
-                <nz-space nzDirection="vertical"
+                @if(currentRoute !== 'preview'){
+
+                <!-- <nz-space nzDirection="vertical"
                     style="position: absolute; bottom: 18px; width: calc(156px + 8px + 44px);">
 
                     <button nz-button nzType="default" nzBlock [disabled]="isNew || currentRoute !== 'editor'"
@@ -230,7 +232,40 @@
                         nzTooltipPlacement="right">
                         Entfernen
                     </button>
+                </nz-space> -->
+
+                <!-- Fall 1: Genug Platz (normaler Zustand wie bisher) -->
+                @if (currentRoute !== 'editor' || pageHeight >= 900) {
+                <nz-space nzDirection="vertical"
+                    style="position: absolute; bottom: 18px; width: calc(156px + 8px + 44px);">
+                    <ng-container *ngTemplateOutlet="actionButtons"></ng-container>
                 </nz-space>
+                }
+
+                <!-- Fall 2: Editor & wenig Höhe (< 900px) -> Anfasser + Ausklapp-Menü -->
+                @if (currentRoute === 'editor' && pageHeight < 900) { <div class="compact-actions-wrapper"
+                    (mouseleave)="showCompactActions = false">
+
+                    <!-- Anfasser am unteren Rand -->
+                    @if (!showCompactActions) {
+                    <div class="action-handle" (mouseenter)="showCompactActions = true"
+                        (click)="showCompactActions = true">
+                        <span>▲ Aktionen</span>
+                    </div>
+                    }
+
+                    <!-- Ausgeklappte Buttons (schweben über dem unteren Bereich) -->
+                    @if (showCompactActions) {
+                    <div class="action-drawer">
+                        <nz-space nzDirection="vertical" style="width: 100%;" (click)="showCompactActions = false">
+                            <ng-container *ngTemplateOutlet="actionButtons"></ng-container>
+                        </nz-space>
+                    </div>
+                    }
+            </div>
+            }
+
+            }
             </div>
         </nz-sider>
 
@@ -255,30 +290,23 @@
 
                     <div class="thumbnail-stage">
                         @if (item.mediaType === 'pdf' && (item.hintergrund | imageUrl); as pdfSrc) {
-                            <iframe [src]="pdfSrc | safeUrl" class="fill"></iframe>
+                        <iframe [src]="pdfSrc | safeUrl" class="fill"></iframe>
                         } @else {
-                            @for (img of item.imageBoxes ?? []; track img.id) {
-                                @if (img.src | imageUrl; as imgSrc) {
-                                    <div class="image-wrapper is-positioned"
-                                        [style.left.%]="img.left"
-                                        [style.top.%]="img.top"
-                                        [style.width.%]="img.width"
-                                        [style.height.%]="img.height"
-                                        [style.opacity]="img.opacity ?? 1"
-                                        [style.z-index]="img.zIndex ?? 1">
-                                        <img [src]="imgSrc" class="fill" [alt]="`Bild ${img.id}`">
-                                    </div>
-                                }
-                            }
+                        @for (img of item.imageBoxes ?? []; track img.id) {
+                        @if (img.src | imageUrl; as imgSrc) {
+                        <div class="image-wrapper is-positioned" [style.left.%]="img.left" [style.top.%]="img.top"
+                            [style.width.%]="img.width" [style.height.%]="img.height" [style.opacity]="img.opacity ?? 1"
+                            [style.z-index]="img.zIndex ?? 1">
+                            <img [src]="imgSrc" class="fill" [alt]="`Bild ${img.id}`">
+                        </div>
+                        }
+                        }
                         }
 
-                        <div class="message news-content-output" 
-                            [class.is-positioned]="!!item.textBox"
-                            [style.left.%]="item.textBox?.left ?? null" 
-                            [style.top.%]="item.textBox?.top ?? null"
+                        <div class="message news-content-output" [class.is-positioned]="!!item.textBox"
+                            [style.left.%]="item.textBox?.left ?? null" [style.top.%]="item.textBox?.top ?? null"
                             [style.width.%]="item.textBox?.width ?? null"
-                            [style.height.%]="item.textBox?.height ?? null" 
-                            [innerHTML]="item.text | safeHtml"
+                            [style.height.%]="item.textBox?.height ?? null" [innerHTML]="item.text | safeHtml"
                             style="pointer-events: none;"></div>
                     </div>
 
@@ -293,3 +321,29 @@
         <span style="font-size: medium;">&copy;</span> 2026 - GFHsoft Engineering
     </nz-footer>
 </nz-layout>
+
+<ng-template #actionButtons>
+    <button nz-button nzType="default" nzBlock [disabled]="isNew || currentRoute !== 'editor'" (click)="createItem()"
+        nz-tooltip="neues News anlegen" [nzTooltipColor]="'gray'" nzTooltipPlacement="right">
+        Neu
+    </button>
+
+    <button nz-button nzType="primary" nzBlock [nzLoading]="isSaving"
+        [disabled]="stateService.hasState(SaveState.SAVED)" (click)="save().subscribe()"
+        nz-tooltip="Ausgewähltes News speichern" [nzTooltipColor]="'gray'" nzTooltipPlacement="right">
+        Speichern
+    </button>
+
+    <button nz-button nzType="default" nzBlock [nzLoading]="isSaving"
+        [disabled]="stateService.hasState(SaveState.SAVED) || isSaving" (click)="discardChanges()"
+        nz-tooltip="Änderungen am ausgewählten News rückgängig machen" [nzTooltipColor]="'gray'"
+        nzTooltipPlacement="right">
+        Verwerfen
+    </button>
+
+    <button nz-button nzType="default" nzDanger nzBlock [nzLoading]="isDeleting"
+        [disabled]="!removable || isNew || isDeleting || currentRoute !== 'editor'" (click)="deleteItem()"
+        nz-tooltip="ausgewähltes News löschen" [nzTooltipColor]="'gray'" nzTooltipPlacement="right">
+        Entfernen
+    </button>
+</ng-template>

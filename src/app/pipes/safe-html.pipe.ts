@@ -5,9 +5,10 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
   name: 'safeHtml',
   standalone: true
 })
+
 export class SafeHtmlPipe implements PipeTransform {
 
-  constructor(private sanitizer: DomSanitizer) {}
+  constructor(private sanitizer: DomSanitizer) { }
 
   transform(html: string | null | undefined): SafeHtml {
     if (!html) return '';
@@ -17,6 +18,10 @@ export class SafeHtmlPipe implements PipeTransform {
       html = this.applyTableColWidths(html);
     }
 
+    html = html.replace(
+      /font-size:\s*(\d+(?:\.\d+)?)px/gi,
+      (_, px) => `font-size: calc(${px} / 1920 * 100cqw)`
+    );
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 

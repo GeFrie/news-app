@@ -5,3 +5,6 @@
 ############# ngxEditor ##########
 - Tabelle Rahmenfarbe abbrechen setzt schwarzen Rahmenfarbe
 - Tabelle wenn Zellhintergrund gesetzt ist die Zell-Markierung nicht mehr sichtbar (oder hat die bgColor?)
+
+
+PHP --> DB erstellen !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

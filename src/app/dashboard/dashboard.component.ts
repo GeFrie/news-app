@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router, NavigationEnd } from '@angular/router';
-import { AsyncPipe } from '@angular/common';
+import { AsyncPipe, NgStyle } from '@angular/common';
 import { ImageUrlPipe } from '../pipes/image-url.pipe';
 
 
@@ -37,6 +37,8 @@ import { PlanService } from '../services/plan.service';
 import { SortService } from '../services/sort.service';
 import { DatePipe } from '@angular/common';
 
+import { NgTemplateOutlet } from '@angular/common';
+
 @Component({
   selector: 'app-dashboard',
   imports: [
@@ -60,6 +62,8 @@ import { DatePipe } from '@angular/common';
     SafeUrlPipe,
     DatePipe,
     DragDropModule,
+    NgStyle,
+    NgTemplateOutlet
   ],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -107,6 +111,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   public activeSelectedId: number | null = null;
   previewDuration: number = 2;
 
+  showCompactActions: boolean = false;
+  pageHeight: number = 0;
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.updateHeight();
+  }
+
   constructor(
     public modalManager: ModalManagerService,
     private modalService: NzModalService,
@@ -127,6 +139,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.updateHeight();
     // Das Dashboard sagt dem Service: "Wenn jemand executeDashboardSave ruft, führe MEINE save() aus!"
     this.itemService.registerSaveCallback(() => this.save());
 
@@ -243,6 +256,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   onDurationChange(seconds: number): void {
     if (seconds) {
       this.planService.setPreviewDuration(seconds);
+    }
+  }
+
+  private updateHeight(): void {
+    this.pageHeight = window.innerHeight;
+    if (this.pageHeight >= 900) {
+      this.showCompactActions = false;
     }
   }
 

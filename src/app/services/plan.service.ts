@@ -2,7 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { NotificationService } from './notification.service';
 import { BehaviorSubject, catchError, map, Observable, of, Subject, take, tap } from 'rxjs';
+
 import { environment } from '../../environments/environment';
+import { VALID_INTERVALS } from '../shared/constants/valid-intervals';
+
 import { Plan, IntervalType, dbPlan, CalcDate } from '../interfaces/item';
 import { SaveState, SaveStateService } from './save.state.service';
 import { formatTimeToSql, getTime } from '../shared/utils/time-format.utils';
@@ -78,7 +81,7 @@ export class PlanService {
   getPlans(ids: number[]): Observable<Plan[] | []> {
     return this.http.post<dbPlan[]>(`${environment.apiUrl}get_plans.php`, { ids }).pipe(
       map(values => values.map(value => {
-        const validInterval = value.period && environment.VALID_INTERVALS.has(value.period)
+        const validInterval = value.period && VALID_INTERVALS.has(value.period)
           ? (value.period as IntervalType)
           : 'none';
         const daysArray = typeof value.days === 'string' && value.days.trim() !== ''

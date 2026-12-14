@@ -19,7 +19,6 @@ import { NzSelectModule } from 'ng-zorro-antd/select';
 import { NzGridModule } from 'ng-zorro-antd/grid';
 import { NzDatePickerComponent, NzDatePickerModule } from 'ng-zorro-antd/date-picker';
 import { NzSpaceModule } from 'ng-zorro-antd/space';
-import { environment } from '../../environments/environment';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { NotificationService } from '../services/notification.service';
 import { Item, IntervalType, Plan } from '../interfaces/item';
@@ -36,6 +35,9 @@ import { DatePipe } from '@angular/common';
 import { createTageRecord } from '../shared/utils/plan.utils';
 import { EditorConfigService } from '../services/editor.config.service';
 import { ResizableTableView } from './resize.table.view';
+
+import { colorGroups } from '../shared/constants/color-groups';
+import { VALID_INTERVALS } from '../shared/constants/valid-intervals';
 
 @Component({
   selector: 'app-editor.modal',
@@ -125,7 +127,6 @@ export class EditorModalComponent implements OnInit, AfterViewInit, OnDestroy {
 
   monthDates: number[] = Array.from({ length: 31 }, (_, i) => i + 1);
 
-  validIntervals = environment.VALID_INTERVALS;
 
   type: string = '';
   item = {} as Item;
@@ -136,7 +137,8 @@ export class EditorModalComponent implements OnInit, AfterViewInit, OnDestroy {
   editorText: string = '';
   customColorPalette: string[] = [];
 
-  colorGroups = environment.colorGroups;
+  readonly validIntervals = VALID_INTERVALS;
+  readonly colorGroups = colorGroups;
 
   gridSize = [1, 2, 3, 4, 5, 6, 7, 8];
   hoverRows = 0;
@@ -284,7 +286,7 @@ export class EditorModalComponent implements OnInit, AfterViewInit, OnDestroy {
 
   initText: boolean = true;
 
-  defaultFontSize = '32px'; // steht auch in der config.json
+  defaultFontSize = '36px'; // steht auch in der config.json
   currentFontSize = this.defaultFontSize;
 
   defaultFontWeight = '400';
@@ -332,7 +334,6 @@ export class EditorModalComponent implements OnInit, AfterViewInit, OnDestroy {
               .map(color => color.hex);
           }
           if (config['defaultFontSize']) {
-            // this.defaultFontSize = config['defaultFontSize'];
             // Sicherstellen, dass 'px' dransteht, falls in config.json nur die Zahl 36 steht!
             const rawSize = String(config['defaultFontSize']);
             this.defaultFontSize = rawSize.endsWith('px') ? rawSize : `${rawSize}px`;

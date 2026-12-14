@@ -114,7 +114,7 @@ export class FrontendComponent implements OnInit, OnDestroy {
 
   // Cache, um zu wissen, welche Bilder bereits geladen sind
   private preloadedImages = new Set<string>();
-  defaultFontSize = '16px';
+  defaultFontSize = '36px';
 
   constructor(
     private viewService: ViewService,
@@ -136,13 +136,17 @@ export class FrontendComponent implements OnInit, OnDestroy {
             }
           }
           if (config['defaultFontSize']) {
-            this.defaultFontSize = config['defaultFontSize'];
+            // Sicherstellen, dass 'px' dransteht, falls in config.json nur die Zahl 36 steht!
+            const rawSize = String(config['defaultFontSize']);
+            this.defaultFontSize = rawSize.endsWith('px') ? rawSize : `${rawSize}px`;
           }
+          const numericFontSize = parseFloat(String(this.defaultFontSize)) || 36;
+          document.documentElement.style.setProperty('--default-font-size-num', String(numericFontSize));
           document.documentElement.style.setProperty('--default-font-size', this.defaultFontSize);
           this.loadDataAndStart();
         },
         error: (err) => {
-          console.error('Fehler beim Laden der Konfigurations-JSON, nutze Fallback (5s):', err);
+          console.error('Fehler beim Laden der Konfigurations-JSON:', err);
           this.displayDuration = 5000;
           this.loadDataAndStart();
         }

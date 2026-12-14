@@ -78,18 +78,58 @@ nz-content {
 // }
 
 :host ::ng-deep .bold-number .ant-input-number-input {
-  font-weight: 700;
-  font-size: larger;
-//   padding-left: 5px;
-  background-color: $primary-color;
-  color: white;
+    font-weight: 700;
+    font-size: larger;
+    //   padding-left: 5px;
+    background-color: $primary-color;
+    color: white;
 }
 
 /* Greift gezielt nur auf den inneren Button zu, das Rechteck bleibt transparent */
 ::ng-deep .switch-gruen .ant-switch {
-  background-color: #52c41a;
+    background-color: #52c41a;
 }
 
 ::ng-deep .switch-rot .ant-switch {
-  background-color: #ff4d4f;
+    background-color: #ff4d4f;
+}
+
+.compact-actions-wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.action-handle {
+    width: calc(156px + 8px + 44px);
+    height: 28px;
+    background-color: #1890ff; // Ant Design Blau (oder z. B. #f0f2f5 für dezent)
+    color: #fff;
+    border-radius: 6px 6px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.15);
+    transition: background-color 0.2s;
+
+    &:hover {
+        background-color: #40a9ff;
+    }
+}
+
+.action-drawer {
+    width: 100%;
+    padding: 14px 21px 18px 21px;
+    background: #fff; // Oder die Hintergrundfarbe deines Siders (z. B. #001529 bei dunklem Theme)
+    border-top: 1px solid #d9d9d9;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+    box-sizing: border-box;
 }
